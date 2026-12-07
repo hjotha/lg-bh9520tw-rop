@@ -12,7 +12,7 @@ PNG, without installing anything on the device.
 
 - Root SSH access to the player (the ROP shell in this repo, or any equivalent root
   shell). The player is ARM/Linux 2.6.35 with BusyBox `dd`.
-- Run from the lab host: `sshpass`, Python 3, `Pillow`, `numpy`.
+- Run from the lab host: `sshpass`, Python 3.10+, `Pillow`, `numpy`.
   Install with `pip install Pillow numpy`.
 - A **lab** address and credential, supplied through the environment:
 
