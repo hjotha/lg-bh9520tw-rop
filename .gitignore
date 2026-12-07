@@ -1,0 +1,53 @@
+# Local/generated files — never publish
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Firmware, extracted rootfs and large binaries (LG copyright)
+*.ROM
+*.rom
+*.zip
+*.sqfs
+*.squashfs
+extraido-A/
+extraido-B/
+rootfs/
+firmware-sh
+imagem-*.sqfs
+LG_HB_*.ROM
+LG_HB_*.zip
+bdpprog
+libc-*.so
+ld-*.so
+libxml2*.so*
+libwebkit*.so*
+
+# Raw captures (contain secrets)
+*.pcap
+*.pcapng
+captures/
+
+# Keys, credentials and private data
+host_key
+authorized_keys
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+.env
+secrets/
+password*
+*.bak
+*.orig
+
+# Python/editor noise
+.idea/
+.vscode/
+.DS_Store
+*.log
+/tmp/
+
+# generated base64 response (not needed; regenerate with rop_a_telnetd.py)
+*.b64

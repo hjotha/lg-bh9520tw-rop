@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>LG78 USB redirect</title></head>
+<body style="margin:0;background:#000;color:#0f0;font-family:monospace">
+<h1>LG78 USB TEST</h1>
+<p id="s">Redirecionando para file:///mnt/sda1/x.html ...</p>
+<script>
+document.title = 'USB redirect';
+setTimeout(function(){
+  document.getElementById('s').textContent = 'location = file:///mnt/sda1/x.html';
+  window.location = 'file:///mnt/sda1/x.html';
+}, 800);
+</script>
+</body></html>

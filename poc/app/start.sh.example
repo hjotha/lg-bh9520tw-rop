@@ -1,0 +1,28 @@
+#!/bin/sh
+# Example post-exploitation start script for a *registered* My Apps slot.
+# This is NOT required for the ROP shell. Read docs/06 before using it.
+# Replace the placeholders with your own values; never commit real keys/passwords.
+#
+# The slot used in the research was 1077 (Constellation Story). Its manifest
+# must already be registered; dropping files + an XML entry is not enough.
+D=/mnt/appstore/contents/installed/1077
+
+# --- optional: set your own root password (hash generated locally) ----------
+# H='<YOUR_CRYPT_HASH>'
+# printf 'root:%s:0:0:root,,,:/root:/bin/sh\n' "$H" > /etc/passwd
+# echo /bin/sh > /etc/shells
+#
+# --- optional: install your own public key --------------------------------
+# mkdir -p /root/.ssh
+# cp "$D/authorized_keys" /root/.ssh/authorized_keys
+# chmod 700 /root/.ssh
+# chmod 600 /root/.ssh/authorized_keys
+
+# Daemonized: no -F / no &, so the services create their own session and
+# survive the app closing. Generate host_key with dropbearkey; do not ship it.
+if [ -x "$D/dropbearmulti" ] && [ -f "$D/host_key" ]; then
+    "$D/dropbearmulti" dropbear -p 22 -r "$D/host_key" -P /tmp/dropbear.pid
+fi
+
+# Optional telnet (no login); keep on a trusted LAN only.
+/usr/sbin/telnetd -l /bin/sh -p 2323

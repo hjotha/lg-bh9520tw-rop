@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE Request PUBLIC "Request" "app_contentlist.dtd">
+<!--
+  ILLUSTRATIVE My Apps entry for a *registered* app slot (1077 in the research).
+  A new app id is not automatically registered: the app manager validates the
+  manifest/NCG/app_id. Do not use this to invent a new app without understanding
+  the registration. Replace <USER> and the icon/file names with your values.
+-->
+<app_contentlist>
+  <num_apps>1</num_apps>
+  <app>
+    <app_id>1077</app_id>
+    <icon_xsmall>22_75x75.png</icon_xsmall>
+    <icon_medium>22_111x111.png</icon_medium>
+    <icon_xlarge>22_148x148.png</icon_xlarge>
+    <app_type>1</app_type>
+    <storage>internal_memory</storage>
+    <path>1077/</path>
+    <file_name>ConstellationStory.swf</file_name>
+    <title lang="00">
+      <app_name>SSH</app_name>
+    </title>
+    <file_size>1478646</file_size>
+    <user_id>&lt;USER&gt;</user_id>
+    <installed_date>20130704</installed_date>
+  </app>
+</app_contentlist>
