@@ -95,7 +95,7 @@ fallback. Test the fake CDN from the lab with a POST; see `docs/05`.
 | Works once, then not after reboot | The ROP is RAM-only; repeat the fake CDN/redirect/update check. |
 | 2870 DLNA closed | Normal when an app/update/browser is in the foreground; not a crash. |
 | Banker/app disappeared | The 3392/1077 app slots were modified during the optional post-exploitation. Restore the `.orig` backups from `docs/06`. |
-| Launch bar says “authentication error”/“not connected” | The launch bar performs a store/network check; the LG store/login is dead. Use My Apps. |
+| Launch bar says “authentication error”/“not connected” | The dock checks connectivity first. Check for leftover port-80 DNAT/redirect rules from the fake-CDN test; deleting them fixed the launch. The LG store/login is dead and only affects store features. Use My Apps if the dock is still blocked. |
 | New app 990002 does not run | The app manager requires registration/NCG/app_id; files + `fl_contentslist.xml` alone are not enough. Use a registered slot or the ROP. |
 | Raw PCAP missing | It is intentionally not published; it contains cleartext authentication/device metadata. Capture your own with a MAC/IP filter and keep it private. |
 

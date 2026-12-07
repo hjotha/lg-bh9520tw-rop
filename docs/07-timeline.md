@@ -61,15 +61,17 @@ conclusions were superseded later (see the corrections table in the README).
 | 20:01:40 / 20:02:41 | Player sends the BE POSTs to the fake CDN. |
 | **20:03** | **TCP/2323 opens; root shell (`Uid: 0 0 0 0`), telnetd PID 852, bdpprog 521 blocked in `system()`; no NAND writes.** |
 | 20:05 | Root cause of the earlier “Retry after checking the network connection”: the update app rejects private server IPs. The DNS rewrite to a private address was removed; normal public DNS + transparent port-80 redirect was used. |
-| 21:10–22:00 | Persistence/app experiments: My Apps `app_type=4` (`executeAddonApp` → `addon_mgr` as root), 3392/Banker, 1077/Constellation Story, 990002/SSH, Dropbear, daemonized `start.sh`, self-closing SWF; the 990002 new app was rejected by the app manager; the launch bar path showed store/network/auth errors; My Apps remained the working path. |
+| 21:10–22:00 | Persistence/app experiments: My Apps `app_type=4` (`executeAddonApp` → `addon_mgr` as root), 3392/Banker, 1077/Constellation Story, 990002/SSH, Dropbear, daemonized `start.sh`, self-closing SWF; the 990002 new app was rejected by the app manager; the launch bar path showed store/network/auth errors (root cause found on 07/12: stale fake-CDN DNAT); My Apps remained the working path. |
 
 ## 2026-12-07 — final experiments and publication
 
 | Time | Milestone |
 |---|---|
-| morning | Launch-bar/AdGuard `www.lge.com`/network-check experiments; the `www.lge.com` DNS rewrite did not change the launcher's native check; My Apps confirmed as the reliable path. |
-| | Internal two-day documentation reviewed, corrected and sanitized. |
-| | Public repository created with the corrected docs, redacted PCAP analysis, base/gadget tables and PoCs. No firmware, raw PCAP, keys or passwords. |
+| morning | **Screenshot mechanism** discovered: `/dev/fb0` is idle, the UI lives in BGRA/NV12 planes in `drv_mem`; `dd if=/dev/mem` + a 1280x720 decoder captures the menu and the screensaver. |
+| late morning | **RC/ROAP protocol** recovered from `bdpprog` (embedded `roap.proto`): UDP 9741 auth with the factory default, key injection over `COMMAND`; HOME and DOWN verified end-to-end with screenshots. |
+| ~11:40 | Root cause of the earlier launch-bar “not connected” popup: **stale fake-CDN DNAT rules** hijacked all TCP:80 from the player. Rules removed; the dock then launched app 1077 with `HOME → DOWN → RIGHT ×2 → ENTER`. My Apps remains the no-check alternative. |
+| afternoon | Internal two-day documentation reviewed, corrected and sanitized; screenshot and remote-control skills written. |
+| | Public repository created with the corrected docs, redacted PCAP analysis, base/gadget tables, PoCs and skills. No firmware, raw PCAP, keys or passwords. |
 
 ## What the timeline teaches
 

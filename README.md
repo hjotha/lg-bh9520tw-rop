@@ -146,7 +146,7 @@ documentation fixes them explicitly:
 | “DNS rewrite of `acdnus` to a private IP works” | It does **not**: the update app rejects private server IPs. Use normal DNS + transparent port-80 redirect. |
 | “The raw PCAP can be published” | It contains cleartext authentication material and device/LAN metadata; it is excluded. |
 | “A new app can be added by dropping files in `fl_contentslist.xml`” | The app manager validates registration/NCG manifest/app_id; a new 990002 app did not execute. Use a registered app slot (3392/1077) or the ROP. |
-| “The launch bar is a good shortcut” | The launch-bar path performs a store/network check; on this offline/modified setup it reports authentication/network errors. My Apps is the working path. |
+| “The launch bar is never usable for modified apps” | It was blocked by **stale DNAT rules** from the fake-CDN test: all TCP:80 from the player went to a dead lab port, so the dock's connectivity check failed. After deleting the rules, the dock launched app 1077. My Apps still works and skips that check. |
 | “Vudu USB hook `/mnt/sda1/vudu/vudu.txt`” | Refuted for this firmware; the string/path does not exist. |
 
 ## Repository layout (detailed)

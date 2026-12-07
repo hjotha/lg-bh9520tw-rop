@@ -93,24 +93,28 @@ Story** slot (original `ConstellationStory.swf.orig`) for the dedicated SSH app:
 
 ### 2.4 The app manager / launcher quirks
 
-- **My Apps** is the correct entry point for the app. It uses the native installed-app record and does
-  not run the launch-bar store/network check.
-- **Launch bar** entries created by hand can show “authentication error” or “not connected to the
-  internet”: the launch-bar path performs a store/network check; the LG store/login is dead. It is not
-  a reliable shortcut for modified apps.
+- **My Apps** is the deterministic entry point: it uses the native installed-app record and does
+  not run the launch-bar network check.
+- The **launch bar** seemed unreliable at first: entries created by hand showed “authentication
+  error” or “not connected to the internet”. Root cause (found on 2026-12-07): stale DNAT rules
+  from the fake-CDN experiment redirected **all** TCP:80 traffic from the player to the now-dead
+  lab port, so the launch-bar connectivity check failed. After deleting those rules the dock
+  launched app 1077 normally. If the dock still fails, check for leftover redirects first; the LG
+  store/login itself is dead and is only used for store features.
 - The `MyAppListView.runApp` code shows a network popup when
   `StoreOpenApi.getNetworkConnected() == false` and (`appID == 1022` Social Center or
-  `storageType == 36`); `LauncherBarView.runApp` checks only appID 1022. The 1077 SSH app is 1077, so
-  the popup seen via the launch bar came from the launch-bar/storage path or the Plex SWF's own network
-  event. My Apps avoids it.
+  `storageType == 36`); `LauncherBarView.runApp` checks only appID 1022. The 1077 SSH app is 1077,
+  so the popup seen via the launch bar came from the failed connectivity check (the DNAT above).
 - A test with `www.lge.com` in `/etc/hosts` and an AdGuard rewrite to the router did not change the
-  native `getNetworkConnected()` check; the `www.lge.com` AdGuard `filters.rewrites` entry also did not
-  apply in the tested AdGuard version. The launcher check is not a plain DNS/hosts check. Use My Apps.
-- The original Banker (3392) was restored; the 1077 Constellation Story original is backed up; the
-  launch bar was cleared to avoid the auth/network errors. The My Apps list ended with 10 apps
-  (SSH + Banker + the 8 original web apps).
+  native `getNetworkConnected()` check; the check is not a plain DNS/hosts lookup. Removing the
+  port-80 redirect was the fix.
+- The original Banker (3392) was restored; the 1077 Constellation Story original is backed up. The
+  My Apps list ended with 10 apps (SSH + Banker + the 8 original web apps).
 - A new app id (990002) is not registered; its files/XML alone do not execute. Do not mistake the
   launch-bar display for a working app.
+- The dock reads `fl_launcherbar_contentslist.xml` **at boot**; edits only appear after a reboot,
+  and the icon order determines the key sequence. The validated post-boot sequence with SSH as the
+  third dock item was `HOME → DOWN → RIGHT ×2 → ENTER` (see `docs/11-remote-control-roap.md`).
 
 ### 2.5 Services and access
 

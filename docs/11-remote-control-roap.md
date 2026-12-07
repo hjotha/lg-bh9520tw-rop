@@ -112,6 +112,92 @@ plane over SSH. Together they allow blind navigation with visual confirmation:
 press → screenshot → check the menu state. That is how the HOME/DOWN effects
 above were verified.
 
+## Boot automation (RC → dock → root services)
+
+Goal: after a power cycle, bring SSH/telnet back **without the ROP**, by injecting
+the same keys a person would press. Validated live on 2026-12-07 with the SSH
+app as the third dock item.
+
+### Preconditions
+
+- The app is installed and registered: slot **1077** (patched
+  `ConstellationStory.swf`) or slot **3392** (`app_type=4`, script executed via
+  `addon_mgr`). See `docs/06-shell-and-persistence.md`.
+- The dock entry exists in `fl_launcherbar_contentslist.xml`. The dock reads
+  this file **at boot**, so adding/removing entries requires a reboot.
+- **No leftover port-80 DNAT** from the fake-CDN experiment. That residue was
+  the actual cause of the “Not connected to the Internet” popup: the dock checks
+  connectivity before launching, and every TCP:80 connection was being sent to
+  a dead lab port. Remove the rules (or reboot the router with the persistence
+  disabled) before blaming the app.
+- `lg78-rc.py` can authenticate (`auth`) and the player is on the home screen.
+
+### Verified key sequence
+
+With the dock layout used in the test (`Search`, `LG`, `SSH`):
+
+```text
+HOME → DOWN → RIGHT → RIGHT → ENTER
+```
+
+`HOME` leaves the screensaver/app and returns to the home board, `DOWN` focuses
+the dock, the two `RIGHT` presses move to the third item, `ENTER` launches it.
+The app starts `start.sh` as root, daemonizes Dropbear on 22 and telnetd on
+2323, then closes itself; the daemons keep running (PPid 1) until the next
+reboot.
+
+Caveats:
+
+- Dock order is part of the device state. Confirm it with
+  `lg78-screenshot` before trusting the sequence; if SSH moved, adjust the
+  number of `RIGHT` presses (or use **My Apps**, which has no network check).
+- A cold boot can show a popup before the home screen settles. Send `BACK` or
+  `HOME` first if the screenshot shows one.
+- The screen may read black-opaque for a moment after the app closes (the OSD
+  plane is not repainted); `BACK`/`MENU` forces a redraw. This is cosmetic.
+
+### Example automation
+
+Run once per boot (the guard makes it safe to re-run):
+
+```bash
+#!/bin/sh
+# boot-ssh.sh — LG BH9520TW: wait for the UI, open the dock app, verify root services
+set -eu
+HOST=${LG78_HOST:-192.0.2.78}
+RC="python3 skills/lg78-remote-control/scripts/lg78-rc.py"
+
+# already up? nothing to do
+if nc -z "$HOST" 22 2>/dev/null && nc -z "$HOST" 2323 2>/dev/null; then
+  echo "root services already up on $HOST"; exit 0
+fi
+
+# 1. wait for the player and for bdpprog (auth only answers when the UI stack is up)
+until ping -c1 -W1 "$HOST" >/dev/null 2>&1; do sleep 2; done
+until $RC auth >/dev/null 2>&1; do sleep 3; done
+sleep 20                      # let the home screen settle
+
+# 2. dock: SSH is the third item in the validated layout
+$RC keys HOME,DOWN,RIGHT,RIGHT,ENTER
+
+# 3. verify (up to 60 s for the app to fork the daemons)
+for p in 22 2323; do
+  timeout 60 sh -c "until nc -z $HOST $p; do sleep 2; done"
+done
+echo "root services up on $HOST"
+```
+
+Wire it to a systemd timer on the lab host (or a cron `@reboot` plus a periodic
+retry). Keep the “already up” guard: pressing the sequence again while the app
+is open only re-launches it.
+
+### Why not just call the protocol?
+
+ROAP has no exec message. The root shell comes from the **app framework**
+(`addon_mgr` → `fork+execve` of `start.sh` as root), triggered by UI key events.
+So the automation is literally a robot pressing buttons — reliable, but tied to
+the dock layout.
+
 ## Files
 
 - `skills/lg78-remote-control/SKILL.md` — usage.
