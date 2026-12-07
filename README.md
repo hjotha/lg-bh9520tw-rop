@@ -14,6 +14,7 @@ Research notes, sanitized PoCs and a reproducible description of how a **root sh
 | `docs/` | Corrected, sanitized technical documentation: device, attack surface, WebKit/PCAP/base addresses, update parser + ROP, fake CDN/DNS, shell and post-exploitation. |
 | `poc/` | Sanitized Python/C/HTML proof-of-concepts, ROP generators, Unicorn validation, fake CDN server, WebKit recon pages. |
 | `analysis/` | Redacted PCAP analysis, base/gadget tables, sources and references. |
+| `skills/` | Agent-ready skills: `lg78-screenshot` (OSD capture over `/dev/mem`) and `lg78-remote-control` (ROAP key injection), each with `SKILL.md` and a sanitized script. |
 | `LICENSE` | MIT for the original code and documentation in this repository. |
 
 **Not included on purpose:** LG firmware images, extracted rootfs, `bdpprog`/`libc`/`libxml2` binaries, the raw
@@ -164,6 +165,8 @@ docs/
   07-timeline.md
   08-troubleshooting.md
   09-legal-and-safety.md
+  10-screenshot-via-devmem.md
+  11-remote-control-roap.md
 analysis/
   pcap-boot-2026-12-05.md
   gadgets-and-bases.md
@@ -187,6 +190,13 @@ poc/
   app/
     start.sh.example
     fl_contentslist.example.xml
+skills/
+  lg78-screenshot/
+    SKILL.md
+    scripts/lg78-screenshot.py
+  lg78-remote-control/
+    SKILL.md
+    scripts/lg78-rc.py
 ```
 
 ## Credits and references
